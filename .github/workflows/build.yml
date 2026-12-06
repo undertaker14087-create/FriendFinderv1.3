@@ -1,4 +1,4 @@
-name: friendfinder
+name: build
 on:
   push:
   workflow_dispatch:
@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: current
