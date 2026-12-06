@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "friendfinder",
+  "version": "${version}",
+  "name": "Friend Finder",
+  "description": "Draws lines from your crosshair to friends on your list.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.friendfinder.FriendFinderClient"] },
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "fabric-api": "*" }
+}
