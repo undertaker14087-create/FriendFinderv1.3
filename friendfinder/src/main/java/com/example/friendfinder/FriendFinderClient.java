@@ -22,7 +22,7 @@ public class FriendFinderClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        config = FriendConfig.load();
+        config = FriendCommands.register();
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("friendfinder", "main"));
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.friendfinder.toggle", InputConstants.Type.KEYSYM, InputConstants.KEY_G, cat));
         reloadKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.friendfinder.reload", InputConstants.Type.KEYSYM, InputConstants.KEY_H, cat));
