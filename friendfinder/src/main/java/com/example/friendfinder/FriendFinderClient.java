@@ -6,15 +6,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class FriendFinderClient implements ClientModInitializer {
     private static FriendConfig config;
@@ -39,26 +38,22 @@ public class FriendFinderClient implements ClientModInitializer {
             }
         });
 
-        // NOTE: the world-render hook/context API changed in 1.21.9+. If this doesn't compile,
-        // check the Fabric API changelog for the current WorldRenderEvents signature.
         WorldRenderEvents.END_MAIN.register(ctx -> {
             Minecraft mc = Minecraft.getInstance();
             if (!enabled || mc.player == null || mc.level == null || config.lower.isEmpty()) return;
 
-            var camera = mc.gameRenderer.getMainCamera();
-            Vec3 camPos = camera.getPosition();
             float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            Vector3f look = camera.getLookVector();
-            Vec3 start = new Vec3(look.x, look.y, look.z).scale(0.3);
+            Vec3 eye = mc.player.getEyePosition(pt);
+            Vec3 start = mc.player.getViewVector(pt).scale(0.3);
 
             PoseStack.Pose pose = ctx.matrices().last();
-            VertexConsumer vc = ctx.consumers().getBuffer(RenderType.lines());
+            VertexConsumer vc = ctx.consumers().getBuffer(RenderTypes.lines());
 
             for (Player other : mc.level.players()) {
                 if (other == mc.player) continue;
                 if (!config.isFriend(other.getGameProfile().name())) continue;
                 if (config.maxDistance > 0 && other.distanceTo(mc.player) > config.maxDistance) continue;
-                Vec3 end = other.getPosition(pt).add(0, other.getBbHeight() / 2.0, 0).subtract(camPos);
+                Vec3 end = other.getPosition(pt).add(0, other.getBbHeight() / 2.0, 0).subtract(eye);
                 Vec3 d = end.subtract(start).normalize();
                 vc.addVertex(pose, (float) start.x, (float) start.y, (float) start.z)
                   .setColor(config.r, config.g, config.b, 1f)
